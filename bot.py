@@ -4,6 +4,7 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
 import random
 import re
 import sys
@@ -22,6 +23,8 @@ SAYAC = LOG / "sayac.json"
 KARARLAR = LOG / "kararlar.csv"
 ESLESMELER = LOG / "eslesmeler.json"
 BEGENEN = LOG / "begenen.json"
+CANLI = LOG / "canli.json"
+CANLI_RESIM = LOG / "canli.jpg"
 ESLESME_YAZISI = ["s a match", "eşleştiniz"]  # "It's/It’s a Match", "EŞLEŞTİNİZ"
 RECS = "https://tinder.com/app/recs"
 MOLA_ARASI = (12, 30)   # kaç profilde bir mola
@@ -53,6 +56,27 @@ def json_oku(yol, varsayilan):
 
 def json_yaz(yol, veri):
     yol.write_text(json.dumps(veri, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+_son_resim = 0
+
+
+def canli(durum, page=None, acik=True):
+    """Sitedeki Canlı sekmesi için o anki durumu ve Chrome'un ekran görüntüsünü kaydeder."""
+    global _son_resim
+    if page is not None:
+        try:
+            gecici = LOG / "canli_yeni.jpg"
+            page.screenshot(path=str(gecici), type="jpeg", quality=60)
+            os.replace(gecici, CANLI_RESIM)  # site yarım dosya görmesin
+            _son_resim = time.time()
+        except Exception:
+            pass  # görüntü alınamazsa bot durmasın
+    try:
+        json_yaz(CANLI, {"durum": durum, "zaman": dt.datetime.now().strftime("%H:%M:%S"),
+                         "acik": acik, "resim": _son_resim})
+    except Exception:
+        pass
 
 
 def yanitlari_isle(yanitlar):
@@ -135,6 +159,7 @@ def fotolar(page, adet):
     adet += random.choice([0, 0, 1, 2])
     for i in range(adet):
         time.sleep(random.uniform(1.2, 3.5))  # fotoya bakma süresi
+        canli(f"Fotoğraf {i + 1}/{adet} inceleniyor", page)
         resimler.append(Image.open(io.BytesIO(hedef.screenshot())))
         if i < adet - 1:
             page.keyboard.press("Space")  # sonraki foto
@@ -145,14 +170,16 @@ def profili_oku(page):
     """Profili açar, bioyu birkaç adımda aşağı kaydırıp uzunluğuna göre okur, kapatır."""
     page.keyboard.press("ArrowUp")
     time.sleep(random.uniform(1.0, 2.0))
+    canli("Profil açıldı, bio okunuyor", page)
     metin = sayfa_metni(page)
     vp = page.viewport_size
     page.mouse.move(vp["width"] * random.uniform(0.55, 0.65), vp["height"] * random.uniform(0.45, 0.6))
     okuma = min(len(metin) / random.uniform(20, 35), 12)  # ~ saniyede 20-35 karakter, en fazla 12 sn
     adim = random.randint(2, 4)
-    for _ in range(adim):
+    for i in range(adim):
         page.mouse.wheel(0, random.randint(180, 420))
         time.sleep(okuma / adim + random.uniform(0.3, 1.0))
+        canli(f"Bio okunuyor ({i + 1}/{adim})", page)
     if random.random() < 0.3:  # bazen fotolara geri döner gibi yukarı kaydır
         page.mouse.wheel(0, -random.randint(300, 700))
         time.sleep(random.uniform(0.8, 2.0))
@@ -173,6 +200,7 @@ def giris_bekle(page):
         if not uyardi:
             log("Açılan pencerede Tinder'a kendin giriş yap. Giriş yapınca bot devam edecek.")
             uyardi = True
+        canli("Giriş bekleniyor: Chrome penceresinden Tinder'a giriş yap", page)
         time.sleep(3)
 
 
@@ -209,6 +237,7 @@ def main():
                 if neden != son:
                     log(f"{neden}, Chrome kapalı bekliyorum.")
                     son = neden
+                canli(f"{neden}, Chrome kapalı bekliyor", acik=False)
                 time.sleep(60)
                 continue
             son = None
@@ -216,17 +245,20 @@ def main():
                 oturum(p, puanlayici)
             except Exception as e:  # pencere kapatıldı vb. — çökmek yerine yeniden aç
                 log(f"Hata: {(str(e).splitlines() or ['?'])[0][:150]} | 1 dk sonra Chrome'u yeniden açıyorum.")
+                canli("Hata oldu, Chrome 1 dk sonra yeniden açılacak", acik=False)
                 time.sleep(60)
 
 
 def oturum(p, puanlayici):
     """Chrome'u açar; çalışma saati bitince ya da limit dolunca kapatıp döner."""
+    # Konum izni her zaman verilir (yoksa Tinder kimseyi göstermez).
+    # Sitede koordinat girildiyse o kullanılır, girilmediyse Chrome'un/Windows'un kendi konumu.
     konum = yukle().get("konum") or {}
-    ek = {}
+    ek = {"permissions": ["geolocation"]}
     if konum.get("enlem") and konum.get("boylam"):
-        ek = {"geolocation": {"latitude": konum["enlem"], "longitude": konum["boylam"]},
-              "permissions": ["geolocation"]}
+        ek["geolocation"] = {"latitude": konum["enlem"], "longitude": konum["boylam"]}
 
+    canli("Chrome açılıyor")
     ctx = p.chromium.launch_persistent_context(
         str(KOK / "tarayici_profili"), headless=False, channel="chrome",  # bilgisayardaki Chrome, ayrı profil
         viewport={"width": 1280, "height": 860}, locale="tr-TR", **ek)
@@ -250,11 +282,13 @@ def oturum(p, puanlayici):
             neden = bekleme_nedeni(cfg, s)
             if neden:
                 log(f"{neden}, Chrome'u kapatıyorum.")
+                canli(f"{neden}, Chrome kapanıyor", page)
                 return
             if engel_var(page):
                 if not captcha_uyardi:
                     log("Doğrulama (captcha) çıktı: pencerede kendin çöz, sonra devam ederim.")
                     captcha_uyardi = True
+                canli("Captcha çıktı: Chrome penceresinde kendin çöz", page)
                 time.sleep(30)
                 continue
             captcha_uyardi = False
@@ -267,11 +301,13 @@ def oturum(p, puanlayici):
             metin = sayfa_metni(page)
             if any(k in metin for k in BEGENI_BITTI):
                 log("Tinder beğeni hakkın bitti diyor, 1 saat bekliyorum.")
+                canli("Tinder beğeni hakkı bitti, 1 saat bekleniyor", page)
                 page.keyboard.press("Escape")
                 time.sleep(3600)
                 continue
             if any(k in metin for k in PROFIL_BITTI):
                 log("Yakında yeni profil kalmadı, 15 dk sonra tekrar bakarım.")
+                canli("Yakında yeni profil yok, 15 dk bekleniyor", page)
                 time.sleep(900)
                 page.reload()
                 continue
@@ -314,11 +350,13 @@ def oturum(p, puanlayici):
                 if begen:
                     begen, sebep = False, sebep + " → rastgele sola"
 
+            canli(f"Karar: {'SAĞ ❤' if begen else 'SOL ✗'} | {bilgi['isim'] or '?'} | {sebep}", page)
             time.sleep(random.uniform(0.6, 2.5))  # karar vermeden önce kısa duraksama
             page.keyboard.press("ArrowRight" if begen else "ArrowLeft")
             time.sleep(1.5)
             eslesti = begen and any(k in kucuk(page.inner_text("body")) for k in ESLESME_YAZISI)
             if eslesti:
+                canli(f"EŞLEŞME! 🎉 {bilgi['isim'] or ''}", page)
                 time.sleep(random.uniform(2, 4))  # eşleşme ekranına biraz bak
             page.keyboard.press("Escape")  # "It's a Match" vb. popup'ı kapat
 
@@ -334,12 +372,15 @@ def oturum(p, puanlayici):
             karar_kaydet([dt.datetime.now().isoformat(timespec="seconds"), karar, bilgi["yas"],
                           bilgi["mesafe"], puan, sebep, gorulen, int(eslesti)])
 
-            time.sleep(random.uniform(L["bekle_min"], max(L["bekle_min"], L["bekle_max"])))
+            bekle = random.uniform(L["bekle_min"], max(L["bekle_min"], L["bekle_max"]))
+            canli(f"Sonraki profil için {bekle:.0f} sn bekleniyor", page)
+            time.sleep(bekle)
 
             mola_sayaci -= 1
             if mola_sayaci <= 0:  # birkaç profilde bir telefonu bırakmış gibi mola
                 dk = random.uniform(*MOLA_DAKIKA)
                 log(f"Mola: {dk:.0f} dk.")
+                canli(f"Mola: {dk:.0f} dk", page)
                 time.sleep(dk * 60)
                 mola_sayaci = random.randint(*MOLA_ARASI)
     finally:

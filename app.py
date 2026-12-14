@@ -63,6 +63,23 @@ def durum():
     return jsonify(calisiyor=calisiyor(), log=satirlar, sayac=sayac)
 
 
+@app.get("/api/canli")
+def canli_durum():
+    try:
+        return jsonify(json.loads((LOG / "canli.json").read_text(encoding="utf-8")))
+    except (OSError, ValueError):  # henüz yok ya da bot tam o an yazıyor
+        return jsonify(durum=None)
+
+
+@app.get("/api/canli.jpg")
+def canli_resim():
+    if not (LOG / "canli.jpg").exists():
+        return "", 404
+    cevap = send_from_directory(LOG, "canli.jpg", max_age=0)
+    cevap.headers["Cache-Control"] = "no-store"
+    return cevap
+
+
 @app.get("/api/eslesmeler")
 def eslesmeler():
     def oku(ad, varsayilan):

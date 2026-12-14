@@ -53,17 +53,43 @@
   .eslesme { text-align: center; font-size: 13px; }
   .eslesme img, .eslesme .bosfoto { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2px solid #ff655b; display: block; margin: 0 auto 4px; background: #2c2c38; }
   .eslesme small { color: #8a8a99; display: block; }
+  [hidden] { display: none !important; }
+  .sekmeler { display: flex; gap: 6px; margin-right: 10px; }
+  .sekmeler button.secili { background: #ff655b; }
+  #canliSayfa { padding: 20px 24px; max-width: 1340px; margin: 0 auto; }
+  .canliUst { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 16px; }
+  .canliUst small { color: #8a8a99; margin-left: auto; }
+  .nokta { width: 10px; height: 10px; border-radius: 50%; background: #1f7a45; box-shadow: 0 0 8px #2fd27a; flex: none; }
+  #canliResim { width: 100%; border-radius: 10px; display: block; background: #0b0b0f; }
+  #canliResim.kapali { filter: grayscale(1); opacity: .35; }
+  #canliSayfa:has(#canliResim.kapali) .nokta { background: #555; box-shadow: none; }
+  #canliLog { margin-top: 12px; font: 12px Consolas, monospace; color: #b9b9c6; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 <header>
   <h1>Tip Ayarlayıcı <small class="imza">by yasko</small></h1>
+  <nav class="sekmeler">
+    <button data-sekme="ayarlar" class="secili">Ayarlar</button>
+    <button data-sekme="canli">Canlı izle</button>
+  </nav>
   <span id="kayit"></span>
   <span id="durum" class="pill">Bot kapalı</span>
   <button class="ana" id="baslat">Botu başlat</button>
   <button id="durdur">Durdur</button>
 </header>
-<main>
+<section id="canliSayfa" hidden>
+  <div class="kart">
+    <div class="canliUst">
+      <span class="nokta"></span>
+      <b id="canliDurum">Henüz bir şey yok. Botu başlat.</b>
+      <small id="canliZaman"></small>
+    </div>
+    <img id="canliResim" alt="Chrome ekranı" hidden>
+    <div id="canliLog"></div>
+  </div>
+</section>
+<main id="ayarlarSayfa">
   <section>
     <div class="kart">
       <h2>Tiplerin</h2>
@@ -137,7 +163,7 @@
 </main>
 <script>
 const $ = s => document.querySelector(s);
-let cfg, OZ, MAKS, sec = 0, aktifTip = 0, zamanlayici;
+let cfg, OZ, MAKS, sec = 0, aktifTip = 0, zamanlayici, sekme = 'ayarlar';
 const aktif = () => cfg.tipler[aktifTip].ozellik;
 
 // ---------- kaydetme ----------
@@ -181,7 +207,7 @@ function degistir(yon) {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') return;
+  if (e.target.tagName === 'INPUT' || sekme !== 'ayarlar') return;
   if (e.key === 'ArrowUp') sec = (sec - 1 + OZ.length) % OZ.length;
   else if (e.key === 'ArrowDown') sec = (sec + 1) % OZ.length;
   else if (e.key === 'ArrowLeft') degistir(-1);
@@ -313,7 +339,33 @@ async function durumGuncelle() {
   const log = $('#log'), enAltta = log.scrollTop + log.clientHeight >= log.scrollHeight - 5;
   log.textContent = d.log.join('\n');
   if (enAltta) log.scrollTop = log.scrollHeight;
+  $('#canliLog').textContent = d.log.slice(-6).join('\n');
 }
+
+// ---------- canlı izle ----------
+let sonResim = 0;
+document.querySelectorAll('[data-sekme]').forEach(b => b.onclick = () => {
+  sekme = b.dataset.sekme;
+  document.querySelectorAll('[data-sekme]').forEach(x => x.classList.toggle('secili', x === b));
+  $('#ayarlarSayfa').hidden = sekme !== 'ayarlar';
+  $('#canliSayfa').hidden = sekme !== 'canli';
+  canliGuncelle();
+});
+
+async function canliGuncelle() {
+  if (sekme !== 'canli') return;
+  const d = await (await fetch('/api/canli')).json();
+  if (!d.durum) return;
+  $('#canliDurum').textContent = d.durum;
+  $('#canliZaman').textContent = 'Son güncelleme: ' + d.zaman;
+  $('#canliResim').classList.toggle('kapali', !d.acik);
+  if (d.resim && d.resim !== sonResim) {   // yeni ekran görüntüsü geldiyse yükle
+    sonResim = d.resim;
+    $('#canliResim').src = '/api/canli.jpg?t=' + d.resim;
+    $('#canliResim').hidden = false;
+  }
+}
+setInterval(canliGuncelle, 1000);
 
 // ---------- tip listesi ----------
 function tiplerCiz() {

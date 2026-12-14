@@ -12,6 +12,8 @@ Tinder web'de (tinder.com) senin yerine kaydıran bot. Tipini bir "karakter düz
 - **Filtreler:** yaş aralığı, en fazla mesafe, bio'da olması / olmaması gereken kelimeler, Türkçe isimlileri sola kaydırma.
 - **Zamanlama ve limitler:** çalışma günleri ve saat aralıkları, günlük like / kaydırma limiti. Saat dışında ve limit dolunca Chrome kapanır, saat gelince yeniden açılır.
 - **Doğal gezinme:** fotolara tek tek bakar, bio'yu okur gibi kaydırır, karar öncesi duraksar, arada mola verir, 3–5 profilde bir kim olursa olsun sola kaydırır.
+- **Canlı izle:** sitedeki ayrı sekmede botun Chrome ekranı ve o an ne yaptığı (fotoğrafa bakıyor, bio okuyor, karar…) görünür.
+- **Konum:** Chrome'a konum izni otomatik verilir; sitede koordinat girilirse o konum kullanılır.
 - **Eşleşmeler:** sitede eşleşme listesi, seni beğenenlerin sayısı ve botun like → eşleşme oranı.
 - **Kayıtlar:** `logs/bot.log` ve her karar için `logs/kararlar.csv` (modelin profilde ne gördüğü dahil).
 
