@@ -9,6 +9,7 @@ import random
 import re
 import sys
 import time
+from pathlib import Path
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -242,7 +243,11 @@ def bekleme_nedeni(cfg, s):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    log("Bot başlıyor, model yükleniyor (ilk seferde ~600 MB iner)...")
+    model_klasoru = Path.home() / ".cache/huggingface/hub/models--laion--CLIP-ViT-B-32-laion2B-s34B-b79K"
+    if model_klasoru.exists():
+        log("Bot başlıyor, model diskten yükleniyor...")
+    else:
+        log("Bot başlıyor, model ilk kez indiriliyor (~600 MB, sadece bir kere)...")
     puanlayici = Puanlayici()
 
     with sync_playwright() as p:
