@@ -1,4 +1,4 @@
-"""Ayar sitesi: http://localhost:9999"""
+"""Ayar sitesi: http://localhost:9999 — yazan: yasko"""
 import csv
 import json
 import subprocess
