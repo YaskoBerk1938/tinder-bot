@@ -1,0 +1,11 @@
+# Tinder oturumu (çerezler) — asla yükleme
+tarayici_profili/
+
+# Kaydırılan / eşleşilen kişilerin bilgileri
+logs/
+
+# Kişisel ayarlar (tipler, konum)
+config.json
+
+.venv/
+__pycache__/

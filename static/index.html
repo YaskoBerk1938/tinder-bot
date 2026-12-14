@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Tip Ayarlayıcı</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #0f0f14; color: #eee; }
+  header { display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-bottom: 1px solid #262630; }
+  header h1 { font-size: 20px; margin: 0; flex: 1; }
+  .pill { padding: 4px 12px; border-radius: 99px; font-size: 13px; background: #333; }
+  .pill.on { background: #1f7a45; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 8px; padding: 8px 16px; color: #fff; background: #2c2c38; }
+  button.ana { background: linear-gradient(90deg, #fd297b, #ff655b); font-weight: 600; }
+  #kayit { font-size: 13px; color: #8a8a99; }
+  main { display: grid; grid-template-columns: 520px 1fr; gap: 20px; padding: 20px 24px; }
+  @media (max-width: 1150px) { main, .izgara { grid-template-columns: 1fr; } }
+  .kart { background: #1a1a22; border-radius: 14px; padding: 18px; margin-bottom: 20px; }
+  .kart h2 { font-size: 15px; margin: 0 0 12px; color: #ff7a8a; text-transform: uppercase; letter-spacing: .05em; }
+  .ipucu { font-size: 12px; color: #8a8a99; margin: 0 0 12px; }
+  #tipler { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  #tipler button { padding: 5px 12px; font-size: 13px; border-radius: 99px; }
+  #tipler button.secili { background: linear-gradient(90deg, #fd297b, #ff655b); }
+  .tipAraclar { display: flex; gap: 6px; margin-bottom: 10px; }
+  .tipAraclar input { flex: 1; }
+  .tipAraclar button:disabled { opacity: .35; cursor: default; }
+  #avatar { display: block; margin: 0 auto 12px; background: radial-gradient(circle at 50% 40%, #2d2d3d, #1a1a22 70%); border-radius: 14px; }
+  .satir { display: grid; grid-template-columns: 110px 32px 1fr 32px 70px; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; border: 1px solid transparent; }
+  .satir.aktif { border-color: #ff655b; background: #24242f; }
+  .satir .ad { color: #aaa; font-size: 14px; }
+  .satir .deger { text-align: center; font-weight: 600; }
+  .satir.bos .deger { color: #666; font-weight: 400; }
+  .satir .ok { padding: 2px 0; background: #2c2c38; }
+  .onem b { cursor: pointer; color: #444; font-size: 18px; }
+  .onem b.dolu { color: #ffc93c; }
+  .satir.bos .onem { opacity: .25; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; font-size: 14px; }
+  input { font: inherit; background: #101016; color: #eee; border: 1px solid #33333f; border-radius: 6px; padding: 6px 8px; }
+  input[type=number] { width: 90px; }
+  input.uzun { width: 260px; }
+  input[type=range] { flex: 1; }
+  .izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  .gunler { display: flex; gap: 6px; margin-bottom: 10px; }
+  .gunler button { padding: 6px 10px; }
+  .gunler button.secili { background: #ff655b; }
+  .aralik { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  #log { background: #0b0b0f; border-radius: 8px; padding: 10px; height: 260px; overflow-y: auto; font: 12px Consolas, monospace; white-space: pre-wrap; color: #b9b9c6; }
+  .sayilar { display: flex; gap: 24px; margin-bottom: 10px; font-size: 14px; }
+  .sayilar b { font-size: 22px; display: block; }
+  #eslesmeler { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; max-height: 420px; overflow-y: auto; }
+  .eslesme { text-align: center; font-size: 13px; }
+  .eslesme img, .eslesme .bosfoto { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2px solid #ff655b; display: block; margin: 0 auto 4px; background: #2c2c38; }
+  .eslesme small { color: #8a8a99; display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tip Ayarlayıcı</h1>
+  <span id="kayit"></span>
+  <span id="durum" class="pill">Bot kapalı</span>
+  <button class="ana" id="baslat">Botu başlat</button>
+  <button id="durdur">Durdur</button>
+</header>
+<main>
+  <section>
+    <div class="kart">
+      <h2>Tiplerin</h2>
+      <p class="ipucu">Profil bu tiplerden <b>herhangi birine</b> benziyorsa sağa kaydırılır. Q / E ile tipler arasında geç.</p>
+      <div id="tipler"></div>
+      <div class="tipAraclar">
+        <input id="tipAd" maxlength="24">
+        <button id="tipYeni">+ Yeni</button>
+        <button id="tipKopya">Kopyala</button>
+        <button id="tipSil">Sil</button>
+      </div>
+      <p class="ipucu">↑ ↓ özellik seç · ← → değiştir · 1 2 3 önem (★) · "Fark etmez" = puanlamaya girmez</p>
+      <svg id="avatar" width="260" height="300" viewBox="0 0 220 280"></svg>
+      <div id="satirlar"></div>
+    </div>
+  </section>
+  <section>
+    <div class="kart">
+      <h2>Eşik</h2>
+      <p class="ipucu">Profil puanı bu sayının üstündeyse sağa kaydırılır. Yüksek = daha seçici.</p>
+      <label><input type="range" min="0" max="100" data-yol="esik"><span id="esikDeger"></span></label>
+    </div>
+    <div class="izgara">
+      <div class="kart">
+        <h2>Filtreler</h2>
+        <label>Yaş en az <input type="number" data-yol="filtre.yas_min"></label>
+        <label>Yaş en çok <input type="number" data-yol="filtre.yas_max"></label>
+        <label>Mesafe en çok (km) <input type="number" data-yol="filtre.mesafe_max"></label>
+        <label>Bio'da olmalı <input class="uzun" data-yol="filtre.bio_olmali" data-liste placeholder="virgülle: spor, kitap"></label>
+        <label>Bio'da olmasın <input class="uzun" data-yol="filtre.bio_olmasin" data-liste placeholder="virgülle: instagram, onlyfans"></label>
+        <label>Türkçe isimlileri sola kaydır <input type="checkbox" data-yol="filtre.turk_isim_sola"></label>
+        <label>Konum enlem <input type="number" step="any" data-yol="konum.enlem" placeholder="41.0082"></label>
+        <label>Konum boylam <input type="number" step="any" data-yol="konum.boylam" placeholder="28.9784"></label>
+        <p class="ipucu">Konum: Google Maps'te evine sağ tıkla, çıkan koordinatları yaz. Değişince botu yeniden başlat.</p>
+      </div>
+      <div class="kart">
+        <h2>Limitler</h2>
+        <label>Günlük en çok like <input type="number" data-yol="limit.gunluk_like"></label>
+        <label>Günlük en çok kaydırma <input type="number" data-yol="limit.gunluk_kaydirma"></label>
+        <label>Bekleme en az (sn) <input type="number" data-yol="limit.bekle_min"></label>
+        <label>Bekleme en çok (sn) <input type="number" data-yol="limit.bekle_max"></label>
+        <label>Profil başına foto <input type="number" min="1" max="6" data-yol="limit.foto_sayisi"></label>
+      </div>
+    </div>
+    <div class="kart">
+      <h2>Çalışma saatleri</h2>
+      <div class="gunler" id="gunler"></div>
+      <div id="araliklar"></div>
+      <button id="aralikEkle">+ Saat aralığı ekle</button>
+    </div>
+    <div class="kart">
+      <h2>Bot</h2>
+      <div class="sayilar">
+        <div><b id="nLike">0</b>Bugün like</div>
+        <div><b id="nKaydirma">0</b>Bugün kaydırma</div>
+        <div><b id="nEslesme">0</b>Bugün eşleşme</div>
+      </div>
+      <div id="log"></div>
+    </div>
+    <div class="kart">
+      <h2>Eşleşmeler</h2>
+      <div class="sayilar">
+        <div><b id="eToplam">0</b>Toplam eşleşme</div>
+        <div><b id="eBegenen">–</b>Seni beğenen</div>
+        <div><b id="eOran">–</b>Bot like → eşleşme</div>
+      </div>
+      <p class="ipucu" id="eNot">Veriler bot çalışırken Tinder sayfasından alınır.</p>
+      <div id="eslesmeler"></div>
+    </div>
+  </section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let cfg, OZ, MAKS, sec = 0, aktifTip = 0, zamanlayici;
+const aktif = () => cfg.tipler[aktifTip].ozellik;
+
+// ---------- kaydetme ----------
+function kaydet() {
+  clearTimeout(zamanlayici);
+  $('#kayit').textContent = 'kaydediliyor…';
+  zamanlayici = setTimeout(async () => {
+    await fetch('/api/ayarlar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
+    $('#kayit').textContent = 'Kaydedildi ✓';
+  }, 500);
+}
+
+// ---------- tip editörü ----------
+function editorCiz() {
+  const kutu = $('#satirlar');
+  kutu.innerHTML = '';
+  OZ.forEach((o, i) => {
+    const a = aktif()[o.key];
+    const ad = a.secim == null ? 'Fark etmez' : o.secenekler[a.secim].ad;
+    const satir = document.createElement('div');
+    satir.className = 'satir' + (i === sec ? ' aktif' : '') + (a.secim == null ? ' bos' : '');
+    satir.innerHTML = `<span class="ad">${o.ad}</span><button class="ok" data-d="-1">◀</button>
+      <span class="deger">${ad}</span><button class="ok" data-d="1">▶</button>
+      <span class="onem">${[1, 2, 3].map(n => `<b data-n="${n}" class="${n <= a.onem ? 'dolu' : ''}">★</b>`).join('')}</span>`;
+    satir.onclick = e => {
+      sec = i;
+      if (e.target.dataset.d) degistir(+e.target.dataset.d);
+      if (e.target.dataset.n) { a.onem = +e.target.dataset.n; kaydet(); }
+      yenile();
+    };
+    kutu.appendChild(satir);
+  });
+}
+
+function degistir(yon) {
+  const o = OZ[sec], a = aktif()[o.key];
+  const n = o.secenekler.length + 1;              // +1 = "Fark etmez"
+  const idx = ((a.secim == null ? 0 : a.secim + 1) + yon + n) % n;
+  a.secim = idx === 0 ? null : idx - 1;
+  kaydet();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowUp') sec = (sec - 1 + OZ.length) % OZ.length;
+  else if (e.key === 'ArrowDown') sec = (sec + 1) % OZ.length;
+  else if (e.key === 'ArrowLeft') degistir(-1);
+  else if (e.key === 'ArrowRight') degistir(1);
+  else if (['1', '2', '3'].includes(e.key)) { aktif()[OZ[sec].key].onem = +e.key; kaydet(); }
+  else if (e.key === 'q' || e.key === 'e') aktifTip = (aktifTip + (e.key === 'e' ? 1 : -1) + cfg.tipler.length) % cfg.tipler.length;
+  else return;
+  e.preventDefault();
+  yenile();
+});
+
+// ---------- avatar ----------
+function avatarCiz() {
+  const v = k => aktif()[k].secim;
+  const opt = k => { const o = OZ.find(x => x.key === k); return v(k) == null ? null : o.secenekler[v(k)]; };
+  const sacRenk = opt('sac_rengi')?.renk || '#6b5a4c';
+  const boy = v('sac_boyu') ?? 1;                   // 0 kısa, 1 omuz, 2 uzun
+  const tip = v('sac_tipi') ?? 0;                   // 0 düz, 1 dalgalı, 2 kıvırcık
+  const genislik = [52, 60, 64, 76][v('vucut') ?? 2];
+  const tarz = v('tarz');
+  const kiyafet = opt('tarz')?.renk || '#4a5568';
+  const skin = '#f0c7a6';
+  let s = '';
+
+  // arka saç
+  if (boy > 0) {
+    const alt = boy === 1 ? 168 : 240;
+    const sag = [], sol = [];
+    for (let y = 100; y <= alt; y += 6) {
+      const dx = tip === 1 ? Math.sin(y / 9) * 6 : 0;   // dalgalıysa kenarlar dalgalanır
+      sag.push(`${156 + dx},${y}`);
+      sol.unshift(`${64 - dx},${y}`);
+    }
+    s += `<path d="M 66,100 Q 64,46 110,46 Q 156,46 154,100 L ${sag.join(' L ')} L ${sol.join(' L ')} Z" fill="${sacRenk}"/>`;
+    if (tip === 2) for (let y = 70; y <= alt; y += 13) for (const x of [62, 158]) s += `<circle cx="${x}" cy="${y}" r="11" fill="${sacRenk}"/>`;
+  }
+  // gövde ve boyun
+  s += `<path d="M ${110 - genislik},282 Q ${110 - genislik},186 88,170 L 132,170 Q ${110 + genislik},186 ${110 + genislik},282 Z" fill="${kiyafet}"/>`;
+  s += `<rect x="99" y="138" width="22" height="36" rx="8" fill="${skin}"/>`;
+  s += `<path d="M 92,170 Q 110,190 128,170 Z" fill="${skin}"/>`;
+  if (tarz === 2) s += `<rect x="98" y="160" width="24" height="5" rx="2" fill="#111"/>`;   // choker
+  if (v('dovme') === 0) s += `<path d="M ${126 + genislik / 3},210 l 4,9 9,1 -7,6 2,9 -8,-5 -8,5 2,-9 -7,-6 9,-1 z" fill="#1f3550" opacity=".8"/>`;
+  // kafa
+  s += `<ellipse cx="110" cy="104" rx="38" ry="46" fill="${skin}"/>`;
+  // yüz
+  s += `<path d="M 90,92 q 6,-4 12,0 M 118,92 q 6,-4 12,0" stroke="#3a2a22" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+  s += `<circle cx="96" cy="104" r="4" fill="#2a1d1a"/><circle cx="124" cy="104" r="4" fill="#2a1d1a"/>`;
+  if (tarz === 4) s += `<path d="M 90,101 l -3,-3 M 92,99 l -2,-4 M 130,101 l 3,-3 M 128,99 l 2,-4" stroke="#111" stroke-width="1.5"/>`;
+  s += `<path d="M 110,108 q -3,8 1,10" stroke="#c99a7d" stroke-width="2" fill="none"/>`;
+  const dudak = tarz === 4 ? '#c2183c' : '#b3626a';
+  s += v('gulus') === 1
+    ? `<path d="M 100,131 Q 110,134 120,131" stroke="${dudak}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`
+    : `<path d="M 98,127 Q 110,140 122,127" stroke="${dudak}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+  if (tarz === 3) s += `<circle cx="88" cy="118" r="6" fill="#f2a0a0" opacity=".35"/><circle cx="132" cy="118" r="6" fill="#f2a0a0" opacity=".35"/>`;
+  // ön saç / kâkül
+  s += `<path d="M 70,104 Q 66,52 110,52 Q 154,52 150,104 Q 142,74 116,72 Q 96,84 70,104 Z" fill="${sacRenk}"/>`;
+  if (tip === 2) for (let a = 0; a <= 10; a++) {
+    const t = Math.PI * (1 - a / 10);
+    s += `<circle cx="${110 + Math.cos(t) * 40}" cy="${92 - Math.sin(t) * 40}" r="9" fill="${sacRenk}"/>`;
+  }
+  // gözlük
+  if (v('gozluk') === 0) s += `<g stroke="#1a1a1a" stroke-width="3" fill="rgba(255,255,255,.12)"><circle cx="96" cy="104" r="11"/><circle cx="124" cy="104" r="11"/><path d="M 107,104 L 113,104" fill="none"/></g>`;
+  $('#avatar').innerHTML = s;
+}
+
+// ---------- form alanları ----------
+const al = yol => yol.split('.').reduce((o, k) => o[k], cfg);
+const koy = (yol, deger) => { const p = yol.split('.'); const son = p.pop(); p.reduce((o, k) => o[k], cfg)[son] = deger; };
+
+function formBagla() {
+  document.querySelectorAll('[data-yol]').forEach(inp => {
+    const yol = inp.dataset.yol, d = al(yol);
+    if (inp.type === 'checkbox') inp.checked = d;
+    else if ('liste' in inp.dataset) inp.value = d.join(', ');
+    else inp.value = d;
+    inp.oninput = () => {
+      let deger;
+      if (inp.type === 'checkbox') deger = inp.checked;
+      else if ('liste' in inp.dataset) deger = inp.value.split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+      else deger = +inp.value;
+      koy(yol, deger);
+      $('#esikDeger').textContent = cfg.esik;
+      kaydet();
+    };
+  });
+  $('#esikDeger').textContent = cfg.esik;
+}
+
+const GUNLER = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+function zamanCiz() {
+  $('#gunler').innerHTML = '';
+  GUNLER.forEach((g, i) => {
+    const b = document.createElement('button');
+    b.textContent = g;
+    b.className = cfg.zaman.gunler.includes(i) ? 'secili' : '';
+    b.onclick = () => {
+      const l = cfg.zaman.gunler;
+      cfg.zaman.gunler = l.includes(i) ? l.filter(x => x !== i) : [...l, i].sort();
+      kaydet(); zamanCiz();
+    };
+    $('#gunler').appendChild(b);
+  });
+  $('#araliklar').innerHTML = '';
+  cfg.zaman.araliklar.forEach((a, i) => {
+    const d = document.createElement('div');
+    d.className = 'aralik';
+    d.innerHTML = `<input type="time" value="${a.bas}"> – <input type="time" value="${a.bit}"> <button>Sil</button>`;
+    const [bas, bit] = d.querySelectorAll('input');
+    bas.onchange = () => { a.bas = bas.value; kaydet(); };
+    bit.onchange = () => { a.bit = bit.value; kaydet(); };
+    d.querySelector('button').onclick = () => { cfg.zaman.araliklar.splice(i, 1); kaydet(); zamanCiz(); };
+    $('#araliklar').appendChild(d);
+  });
+}
+$('#aralikEkle').onclick = () => { cfg.zaman.araliklar.push({ bas: '12:00', bit: '13:00' }); kaydet(); zamanCiz(); };
+
+// ---------- bot durumu ----------
+$('#baslat').onclick = () => fetch('/api/baslat', { method: 'POST' }).then(durumGuncelle);
+$('#durdur').onclick = () => fetch('/api/durdur', { method: 'POST' }).then(durumGuncelle);
+
+async function durumGuncelle() {
+  const d = await (await fetch('/api/durum')).json();
+  $('#durum').textContent = d.calisiyor ? 'Bot çalışıyor' : 'Bot kapalı';
+  $('#durum').className = 'pill' + (d.calisiyor ? ' on' : '');
+  const bugun = new Date().toLocaleDateString('sv');
+  $('#nLike').textContent = d.sayac.tarih === bugun ? d.sayac.like : 0;
+  $('#nKaydirma').textContent = d.sayac.tarih === bugun ? d.sayac.kaydirma : 0;
+  $('#nEslesme').textContent = d.sayac.tarih === bugun ? (d.sayac.eslesme || 0) : 0;
+  const log = $('#log'), enAltta = log.scrollTop + log.clientHeight >= log.scrollHeight - 5;
+  log.textContent = d.log.join('\n');
+  if (enAltta) log.scrollTop = log.scrollHeight;
+}
+
+// ---------- tip listesi ----------
+function tiplerCiz() {
+  $('#tipler').innerHTML = '';
+  cfg.tipler.forEach((t, i) => {
+    const b = document.createElement('button');
+    b.textContent = t.ad;
+    b.className = i === aktifTip ? 'secili' : '';
+    b.onclick = () => { aktifTip = i; yenile(); };
+    $('#tipler').appendChild(b);
+  });
+  $('#tipAd').value = cfg.tipler[aktifTip].ad;
+  $('#tipYeni').disabled = $('#tipKopya').disabled = cfg.tipler.length >= MAKS;
+  $('#tipSil').disabled = cfg.tipler.length <= 1;
+}
+
+function tipEkle(kaynak) {
+  if (cfg.tipler.length >= MAKS) return;
+  const yeni = JSON.parse(JSON.stringify(kaynak));
+  yeni.ad = kaynak === cfg.tipler[aktifTip] ? yeni.ad + ' (kopya)' : 'Tip ' + (cfg.tipler.length + 1);
+  cfg.tipler.push(yeni);
+  aktifTip = cfg.tipler.length - 1;
+  kaydet(); yenile();
+}
+$('#tipYeni').onclick = () => tipEkle({ ozellik: Object.fromEntries(OZ.map(o => [o.key, { secim: null, onem: 2 }])) });
+$('#tipKopya').onclick = () => tipEkle(cfg.tipler[aktifTip]);
+$('#tipSil').onclick = () => {
+  if (cfg.tipler.length <= 1 || !confirm(`"${cfg.tipler[aktifTip].ad}" silinsin mi?`)) return;
+  cfg.tipler.splice(aktifTip, 1);
+  aktifTip = Math.max(0, aktifTip - 1);
+  kaydet(); yenile();
+};
+$('#tipAd').oninput = () => {
+  cfg.tipler[aktifTip].ad = $('#tipAd').value || 'İsimsiz';
+  $('#tipler').children[aktifTip].textContent = cfg.tipler[aktifTip].ad;
+  kaydet();
+};
+
+// ---------- eşleşmeler ----------
+let sonEslesme = '';
+async function eslesmeGuncelle() {
+  const d = await (await fetch('/api/eslesmeler')).json();
+  $('#eToplam').textContent = d.liste.length;
+  $('#eBegenen').textContent = d.begenen ? d.begenen.sayi : '–';
+  $('#eOran').textContent = d.bot_like ? `%${Math.round(100 * d.bot_eslesme / d.bot_like)}` : '–';
+  $('#eOran').title = `${d.bot_eslesme} eşleşme / ${d.bot_like} like`;
+  if (d.begenen) $('#eNot').textContent = `Beğeni sayısı son güncelleme: ${d.begenen.zaman.replace('T', ' ')}`;
+  const imza = JSON.stringify(d.liste);
+  if (imza === sonEslesme) return;   // değişmediyse fotoları yeniden yükleme
+  sonEslesme = imza;
+  $('#eslesmeler').innerHTML = '';
+  for (const m of d.liste) {
+    const k = document.createElement('div');
+    k.className = 'eslesme';
+    k.innerHTML = (m.foto ? `<img referrerpolicy="no-referrer" loading="lazy">` : `<div class="bosfoto"></div>`) +
+      `<span></span><small>${m.tarih}</small>`;
+    if (m.foto) k.querySelector('img').src = m.foto;
+    k.querySelector('span').textContent = m.ad + (m.yas ? ', ' + m.yas : '');
+    $('#eslesmeler').appendChild(k);
+  }
+}
+
+function yenile() { tiplerCiz(); editorCiz(); avatarCiz(); }
+
+(async () => {
+  const d = await (await fetch('/api/ayarlar')).json();
+  cfg = d.config; OZ = d.ozellikler; MAKS = d.maks_tip;
+  yenile(); formBagla(); zamanCiz(); durumGuncelle();
+  setInterval(durumGuncelle, 3000);
+  eslesmeGuncelle(); setInterval(eslesmeGuncelle, 20000);
+})();
+</script>
+</body>
+</html>

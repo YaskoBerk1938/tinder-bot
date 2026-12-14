@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tip-ayarlayici",
+      "runtimeExecutable": "C:\\Users\\yasko\\Documents\\Tinder\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["app.py"],
+      "port": 9999
+    }
+  ]
+}
