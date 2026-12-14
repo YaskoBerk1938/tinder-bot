@@ -55,4 +55,4 @@ py -3.11 -m venv .venv
 
 ## Lisans
 
-Tüm hakları saklıdır. İzin olmadan kopyalanamaz, değiştirilemez, dağıtılamaz. Ayrıntılar: [LICENSE](LICENSE).
+MIT. Telif hakkı ve lisans metni korunduğu sürece kullanmak, değiştirmek ve dağıtmak serbest. Ayrıntılar: [LICENSE](LICENSE).
