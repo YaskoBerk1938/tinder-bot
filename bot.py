@@ -13,7 +13,7 @@ import time
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-from ayarlar import KOK, yukle
+from ayarlar import DILLER, KOK, yukle
 from puanlayici import Puanlayici, ozet, tip_puani
 from turk_isimleri import turkce_isim
 
@@ -47,6 +47,9 @@ def sayac_oku():
     s = json.loads(SAYAC.read_text(encoding="utf-8")) if SAYAC.exists() else {}
     s = s if s.get("tarih") == bugun else {"tarih": bugun, "like": 0, "kaydirma": 0}
     s.setdefault("eslesme", 0)
+    saat = dt.datetime.now().strftime("%Y-%m-%dT%H")
+    if s.get("saat") != saat:  # yeni saat: saatlik sayaçlar sıfırlanır
+        s.update(saat=saat, saat_like=0, saat_kaydirma=0)
     return s
 
 
@@ -136,6 +139,15 @@ def ayristir(metin):
             "yas": int(ust.group(2)) if ust else None, "mesafe": mesafe}
 
 
+DIL_BASLIGI = re.compile(r"(?:bildiğim diller|languages i know)\s*\n((?:.*\n?){1,8})")
+
+
+def bildigi_diller(metin):
+    """Profildeki "Bildiğim diller" kısmının altındaki birkaç satır; kısım yoksa None."""
+    m = DIL_BASLIGI.search(metin)
+    return m.group(1) if m else None
+
+
 def filtre_kontrol(bilgi, metin, f):
     if f.get("turk_isim_sola") and bilgi["isim"] and turkce_isim(bilgi["isim"]):
         return False, f"Türkçe isim ({bilgi['isim']})"
@@ -148,6 +160,10 @@ def filtre_kontrol(bilgi, metin, f):
             return False, f"bio'da '{k}' var"
     if f["bio_olmali"] and not any(k in metin for k in f["bio_olmali"]):
         return False, "bio'da istenen kelime yok"
+    if f.get("dil") in DILLER:
+        diller = bildigi_diller(metin)
+        if diller is not None and not any(kucuk(ad) in diller for ad in DILLER[f["dil"]]):
+            return False, f"{DILLER[f['dil']][1]} bilmiyor"
     return True, ""
 
 
@@ -217,10 +233,10 @@ def bekleme_nedeni(cfg, s):
     L = cfg["limit"]
     if not calisma_saati(cfg):
         return "Çalışma saati dışında"
-    if s["like"] >= L["gunluk_like"]:
-        return "Günlük like limiti doldu"
-    if s["kaydirma"] >= L["gunluk_kaydirma"]:
-        return "Günlük kaydırma limiti doldu"
+    if s["saat_like"] >= L["saatlik_like"]:
+        return "Bu saatin like limiti doldu"
+    if s["saat_kaydirma"] >= L["saatlik_kaydirma"]:
+        return "Bu saatin kaydırma limiti doldu"
     return None
 
 
@@ -362,6 +378,8 @@ def oturum(p, puanlayici):
 
             s["kaydirma"] += 1
             s["like"] += begen
+            s["saat_kaydirma"] += 1
+            s["saat_like"] += begen
             s["eslesme"] += eslesti
             SAYAC.write_text(json.dumps(s), encoding="utf-8")
             karar = "SAĞ" if begen else "SOL"

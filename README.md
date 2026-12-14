@@ -32,7 +32,7 @@ fotoğrafları yapay zekâyla puanlasın, tipine benzeyenleri sağa kaydırsın.
 | 🎨 | **Tip editörü** | Saç rengi, boyu, tipi, vücut, tarz, gözlük, dövme, ifade. Ok tuşlarıyla seç, her özelliğe ★ önem ver. **20 tipe kadar** kaydet. |
 | 🧠 | **Yapay zekâ puanlama** | Fotoğraflar bilgisayarında çalışan CLIP modeliyle puanlanır. Bulut yok, ücret yok. |
 | 🎯 | **Filtreler** | Yaş aralığı, mesafe, bio'da olması / olmaması gereken kelimeler, Türkçe isim filtresi. |
-| ⏰ | **Zamanlama** | Gün ve saat aralıkları, günlük like / kaydırma limiti. Saat dışında Chrome kapanır, saati gelince kendiliğinden açılır. |
+| ⏰ | **Zamanlama** | Gün ve saat aralıkları, saatlik like / kaydırma limiti. Saat dışında Chrome kapanır, saati gelince kendiliğinden açılır. |
 | 🧍 | **İnsan gibi gezinme** | Fotolara tek tek bakar, bio'yu okur gibi kaydırır, karar öncesi duraksar, arada mola verir, 3–5 profilde bir rastgele sola kaydırır. |
 | 📺 | **Canlı izle** | Botun Chrome ekranını ve o an ne yaptığını sitede canlı izle. |
 | 💘 | **Eşleşmeler** | Eşleşme listesi, seni beğenenlerin sayısı, botun like → eşleşme oranı. |
@@ -60,7 +60,20 @@ flowchart LR
 
 Bot her profilin fotoğraflarını CLIP'e verir ve modelin "uzun dalgalı kumral saç", "fit", "gülümseyen" gibi tariflere ne kadar benzediğini ölçer. Profil, tiplerinden **en çok benzediği** tipin puanını alır. Bu puan eşiği geçerse sağa kaydırılır.
 
-## 🚀 Kurulum
+## 📦 Hızlı başlangıç (exe)
+
+Python kurmana gerek yok:
+
+1. [**Releases**](https://github.com/YaskoBerk1938/tinder-bot/releases/latest) sayfasından `TinderBot-windows.zip` dosyasını indir.
+2. Zip'i bir klasöre çıkar.
+3. **`TinderBot.exe`**'ye çift tıkla → site <http://localhost:9999> adresinde açılır.
+
+> [!NOTE]
+> - Bilgisayarında **Google Chrome** kurulu olmalı.
+> - Exe imzalı olmadığı için Windows SmartScreen uyarı verebilir: **Ek bilgi → Yine de çalıştır**.
+> - İlk çalıştırmada görsel model (~600 MB) iner. Ayarların, logların ve Chrome profilin exe'nin yanındaki klasörde durur.
+
+## 🚀 Kurulum (kaynak koddan)
 
 **Gerekenler:** Windows, **Python 3.11** ve **Google Chrome**.
 
@@ -113,6 +126,7 @@ Bot durur ve Chrome penceresinde senin çözmeni bekler. Çözünce kaldığı y
 
 ```
 tinder-bot/
+├── tinder_bot.py     # exe giriş noktası (site ya da --bot)
 ├── app.py            # Ayar sitesi (Flask), botu başlatır / durdurur
 ├── bot.py            # Chrome'u açar, profilleri okur, karar verir, kaydırır
 ├── puanlayici.py     # Fotoğrafları tiplere göre puanlar (CLIP)

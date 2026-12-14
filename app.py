@@ -7,7 +7,7 @@ import webbrowser
 
 from flask import Flask, jsonify, request, send_from_directory
 
-from ayarlar import KOK, MAKS_TIP, OZELLIKLER, bos_tip, kaydet, yukle
+from ayarlar import DILLER, KAYNAK, KOK, MAKS_TIP, OZELLIKLER, bos_tip, kaydet, yukle
 
 app = Flask(__name__, static_folder=None)
 LOG = KOK / "logs"
@@ -16,12 +16,12 @@ bot = None
 
 @app.get("/")
 def index():
-    return send_from_directory(KOK / "static", "index.html")
+    return send_from_directory(KAYNAK / "static", "index.html")
 
 
 @app.get("/api/ayarlar")
 def ayarlari_ver():
-    return jsonify({"config": yukle(), "ozellikler": OZELLIKLER, "maks_tip": MAKS_TIP})
+    return jsonify({"config": yukle(), "ozellikler": OZELLIKLER, "maks_tip": MAKS_TIP, "diller": DILLER})
 
 
 @app.post("/api/ayarlar")
@@ -40,7 +40,8 @@ def calisiyor():
 def baslat():
     global bot
     if not calisiyor():
-        bot = subprocess.Popen([sys.executable, str(KOK / "bot.py")], cwd=KOK)
+        komut = [sys.executable, "--bot"] if getattr(sys, "frozen", False) else [sys.executable, str(KOK / "bot.py")]
+        bot = subprocess.Popen(komut, cwd=KOK)
     return jsonify(ok=True)
 
 
@@ -97,6 +98,10 @@ def eslesmeler():
                    bot_like=like, bot_eslesme=bot_eslesme)
 
 
-if __name__ == "__main__":
+def calistir():
     webbrowser.open("http://localhost:9999")
     app.run(host="127.0.0.1", port=9999)
+
+
+if __name__ == "__main__":
+    calistir()

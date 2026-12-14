@@ -56,6 +56,7 @@
   [hidden] { display: none !important; }
   .sekmeler { display: flex; gap: 6px; margin-right: 10px; }
   .sekmeler button.secili { background: #ff655b; }
+  #dil, #partnerDil { font: inherit; font-size: 14px; background: #2c2c38; color: #fff; border: 1px solid #3a3a48; border-radius: 8px; padding: 7px 10px; cursor: pointer; }
   #canliSayfa { padding: 20px 24px; max-width: 1340px; margin: 0 auto; }
   .canliUst { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 16px; }
   .canliUst small { color: #8a8a99; margin-left: auto; }
@@ -68,111 +69,189 @@
 </head>
 <body>
 <header>
-  <h1>Tip Ayarlayıcı <small class="imza">by yasko</small></h1>
+  <h1><span data-i18n="baslik">Tip Ayarlayıcı</span> <small class="imza">by yasko</small></h1>
   <nav class="sekmeler">
-    <button data-sekme="ayarlar" class="secili">Ayarlar</button>
-    <button data-sekme="canli">Canlı izle</button>
+    <button data-sekme="ayarlar" class="secili" data-i18n="ayarlar">Ayarlar</button>
+    <button data-sekme="canli" data-i18n="canliIzle">Canlı izle</button>
   </nav>
   <span id="kayit"></span>
-  <span id="durum" class="pill">Bot kapalı</span>
-  <button class="ana" id="baslat">Botu başlat</button>
-  <button id="durdur">Durdur</button>
+  <select id="dil" title="Language / Dil">
+    <option value="en">English</option>
+    <option value="tr">Türkçe</option>
+  </select>
+  <span id="durum" class="pill"></span>
+  <button class="ana" id="baslat" data-i18n="botuBaslat">Botu başlat</button>
+  <button id="durdur" data-i18n="durdur">Durdur</button>
 </header>
 <section id="canliSayfa" hidden>
   <div class="kart">
     <div class="canliUst">
       <span class="nokta"></span>
-      <b id="canliDurum">Henüz bir şey yok. Botu başlat.</b>
+      <b id="canliDurum" data-i18n="canliBos">Henüz bir şey yok. Botu başlat.</b>
       <small id="canliZaman"></small>
     </div>
-    <img id="canliResim" alt="Chrome ekranı" hidden>
+    <img id="canliResim" alt="Chrome" hidden>
     <div id="canliLog"></div>
   </div>
 </section>
 <main id="ayarlarSayfa">
   <section>
     <div class="kart">
-      <h2>Tiplerin</h2>
-      <p class="ipucu">Profil bu tiplerden <b>herhangi birine</b> benziyorsa sağa kaydırılır. Q / E ile tipler arasında geç.</p>
+      <h2 data-i18n="tiplerin">Tiplerin</h2>
+      <p class="ipucu" data-i18n-html="tiplerIpucu"></p>
       <div id="tipler"></div>
       <div class="tipAraclar">
         <input id="tipAd" maxlength="24">
-        <button id="tipYeni">+ Yeni</button>
-        <button id="tipKopya">Kopyala</button>
-        <button id="tipSil">Sil</button>
+        <button id="tipYeni" data-i18n="yeni">+ Yeni</button>
+        <button id="tipKopya" data-i18n="kopyala">Kopyala</button>
+        <button id="tipSil" data-i18n="sil">Sil</button>
       </div>
-      <p class="ipucu">↑ ↓ özellik seç · ← → değiştir · 1 2 3 önem (★) · "Fark etmez" = puanlamaya girmez</p>
+      <p class="ipucu" data-i18n="kisayollar"></p>
       <svg id="avatar" width="260" height="300" viewBox="0 0 220 280"></svg>
       <div id="satirlar"></div>
     </div>
   </section>
   <section>
     <div class="kart">
-      <h2>Eşik</h2>
-      <p class="ipucu">Profil puanı bu sayının üstündeyse sağa kaydırılır. Yüksek = daha seçici.</p>
+      <h2 data-i18n="esik">Eşik</h2>
+      <p class="ipucu" data-i18n="esikIpucu"></p>
       <label><input type="range" min="0" max="100" data-yol="esik"><span id="esikDeger"></span></label>
     </div>
     <div class="izgara">
       <div class="kart">
-        <h2>Filtreler</h2>
-        <label>Yaş en az <input type="number" data-yol="filtre.yas_min"></label>
-        <label>Yaş en çok <input type="number" data-yol="filtre.yas_max"></label>
-        <label>Mesafe en çok (km) <input type="number" data-yol="filtre.mesafe_max"></label>
-        <label>Bio'da olmalı <input class="uzun" data-yol="filtre.bio_olmali" data-liste placeholder="virgülle: spor, kitap"></label>
-        <label>Bio'da olmasın <input class="uzun" data-yol="filtre.bio_olmasin" data-liste placeholder="virgülle: instagram, onlyfans"></label>
-        <label>Türkçe isimlileri sola kaydır <input type="checkbox" data-yol="filtre.turk_isim_sola"></label>
-        <label>Konum enlem <input type="number" step="any" data-yol="konum.enlem" placeholder="41.0082"></label>
-        <label>Konum boylam <input type="number" step="any" data-yol="konum.boylam" placeholder="28.9784"></label>
-        <p class="ipucu">Konum: Google Maps'te evine sağ tıkla, çıkan koordinatları yaz. Değişince botu yeniden başlat.</p>
+        <h2 data-i18n="filtreler">Filtreler</h2>
+        <label><span data-i18n="yasMin"></span> <input type="number" data-yol="filtre.yas_min"></label>
+        <label><span data-i18n="yasMax"></span> <input type="number" data-yol="filtre.yas_max"></label>
+        <label><span data-i18n="mesafeMax"></span> <input type="number" data-yol="filtre.mesafe_max"></label>
+        <label><span data-i18n="bioOlmali"></span> <input class="uzun" data-yol="filtre.bio_olmali" data-liste data-i18n-ph="bioOlmaliPh"></label>
+        <label><span data-i18n="bioOlmasin"></span> <input class="uzun" data-yol="filtre.bio_olmasin" data-liste data-i18n-ph="bioOlmasinPh"></label>
+        <label><span data-i18n="turkIsim"></span> <input type="checkbox" data-yol="filtre.turk_isim_sola"></label>
+        <label><span data-i18n="bildigiDil"></span> <select id="partnerDil" data-yol="filtre.dil"></select></label>
+        <label><span data-i18n="enlem"></span> <input type="number" step="any" data-yol="konum.enlem" placeholder="41.0082"></label>
+        <label><span data-i18n="boylam"></span> <input type="number" step="any" data-yol="konum.boylam" placeholder="28.9784"></label>
+        <p class="ipucu" data-i18n="konumIpucu"></p>
       </div>
       <div class="kart">
-        <h2>Limitler</h2>
-        <label>Günlük en çok like <input type="number" data-yol="limit.gunluk_like"></label>
-        <label>Günlük en çok kaydırma <input type="number" data-yol="limit.gunluk_kaydirma"></label>
-        <label>Bekleme en az (sn) <input type="number" data-yol="limit.bekle_min"></label>
-        <label>Bekleme en çok (sn) <input type="number" data-yol="limit.bekle_max"></label>
-        <label>Profil başına foto <input type="number" min="1" max="6" data-yol="limit.foto_sayisi"></label>
+        <h2 data-i18n="limitler">Limitler</h2>
+        <label><span data-i18n="saatlikLike"></span> <input type="number" data-yol="limit.saatlik_like"></label>
+        <label><span data-i18n="saatlikKaydirma"></span> <input type="number" data-yol="limit.saatlik_kaydirma"></label>
+        <label><span data-i18n="bekleMin"></span> <input type="number" data-yol="limit.bekle_min"></label>
+        <label><span data-i18n="bekleMax"></span> <input type="number" data-yol="limit.bekle_max"></label>
+        <label><span data-i18n="fotoSayisi"></span> <input type="number" min="1" max="6" data-yol="limit.foto_sayisi"></label>
       </div>
     </div>
     <div class="kart">
-      <h2>Çalışma saatleri</h2>
+      <h2 data-i18n="calismaSaatleri">Çalışma saatleri</h2>
       <div class="gunler" id="gunler"></div>
       <div id="araliklar"></div>
-      <button id="aralikEkle">+ Saat aralığı ekle</button>
+      <button id="aralikEkle" data-i18n="aralikEkle">+ Saat aralığı ekle</button>
     </div>
     <div class="kart">
       <h2>Bot</h2>
       <div class="sayilar">
-        <div><b id="nLike">0</b>Bugün like</div>
-        <div><b id="nKaydirma">0</b>Bugün kaydırma</div>
-        <div><b id="nEslesme">0</b>Bugün eşleşme</div>
+        <div><b id="nSaatLike">0</b><span data-i18n="buSaatLike"></span></div>
+        <div><b id="nLike">0</b><span data-i18n="bugunLike"></span></div>
+        <div><b id="nKaydirma">0</b><span data-i18n="bugunKaydirma"></span></div>
+        <div><b id="nEslesme">0</b><span data-i18n="bugunEslesme"></span></div>
       </div>
       <div id="log"></div>
     </div>
     <div class="kart">
-      <h2>Eşleşmeler</h2>
+      <h2 data-i18n="eslesmeler">Eşleşmeler</h2>
       <div class="sayilar">
-        <div><b id="eToplam">0</b>Toplam eşleşme</div>
-        <div><b id="eBegenen">–</b>Seni beğenen</div>
-        <div><b id="eOran">–</b>Bot like → eşleşme</div>
+        <div><b id="eToplam">0</b><span data-i18n="toplamEslesme"></span></div>
+        <div><b id="eBegenen">–</b><span data-i18n="seniBegenen"></span></div>
+        <div><b id="eOran">–</b><span data-i18n="botOran"></span></div>
       </div>
-      <p class="ipucu" id="eNot">Veriler bot çalışırken Tinder sayfasından alınır.</p>
+      <p class="ipucu" id="eNot" data-i18n="eslesmeNot"></p>
       <div id="eslesmeler"></div>
     </div>
   </section>
 </main>
 <script>
 const $ = s => document.querySelector(s);
-let cfg, OZ, MAKS, sec = 0, aktifTip = 0, zamanlayici, sekme = 'ayarlar';
+let cfg, OZ, MAKS, DILLER, sec = 0, aktifTip = 0, zamanlayici, sekme = 'ayarlar';
 const aktif = () => cfg.tipler[aktifTip].ozellik;
+
+// ---------- diller ----------
+const SOZLUK = {
+  en: {
+    baslik: 'Type Editor', ayarlar: 'Settings', canliIzle: 'Live view', botuBaslat: 'Start bot', durdur: 'Stop',
+    canliBos: 'Nothing yet. Start the bot.', tiplerin: 'Your types',
+    tiplerIpucu: 'A profile is swiped right if it looks like <b>any</b> of these types. Switch types with Q / E.',
+    yeni: '+ New', kopyala: 'Duplicate', sil: 'Delete',
+    kisayollar: '↑ ↓ pick attribute · ← → change · 1 2 3 importance (★) · "Any" = not scored',
+    esik: 'Threshold', esikIpucu: 'Profiles scoring above this number are swiped right. Higher = pickier.',
+    filtreler: 'Filters', yasMin: 'Min age', yasMax: 'Max age', mesafeMax: 'Max distance (km)',
+    bioOlmali: 'Bio must contain', bioOlmaliPh: 'comma-separated: gym, books',
+    bioOlmasin: 'Bio must not contain', bioOlmasinPh: 'comma-separated: instagram, onlyfans',
+    turkIsim: 'Swipe left on Turkish names', bildigiDil: 'Must speak ("Languages I know")',enlem: 'Location latitude', boylam: 'Location longitude',
+    konumIpucu: 'Location: right-click your home in Google Maps and enter the coordinates shown.',
+    limitler: 'Limits', saatlikLike: 'Max likes per hour', saatlikKaydirma: 'Max swipes per hour',
+    bekleMin: 'Min wait (sec)', bekleMax: 'Max wait (sec)', fotoSayisi: 'Photos per profile',
+    calismaSaatleri: 'Working hours', aralikEkle: '+ Add time range',
+    buSaatLike: 'Likes this hour', bugunLike: 'Likes today', bugunKaydirma: 'Swipes today', bugunEslesme: 'Matches today',
+    eslesmeler: 'Matches', toplamEslesme: 'Total matches', seniBegenen: 'Liked you', botOran: 'Bot like → match',
+    eslesmeNot: 'Data is read from the Tinder page while the bot is running.',
+    farkEtmez: 'Any', kaydediliyor: 'saving…', kaydedildi: 'Saved ✓', botCalisiyor: 'Bot running', botKapali: 'Bot stopped',
+    sonGuncelleme: 'Last update: ', begeniGuncelleme: 'Like count last updated: ', eslesmeKisa: 'matches',
+    gunler: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    silinsinMi: ad => `Delete "${ad}"?`, isimsiz: 'Untitled', kopya: '(copy)', tip: 'Type',
+  },
+  tr: {
+    baslik: 'Tip Ayarlayıcı', ayarlar: 'Ayarlar', canliIzle: 'Canlı izle', botuBaslat: 'Botu başlat', durdur: 'Durdur',
+    canliBos: 'Henüz bir şey yok. Botu başlat.', tiplerin: 'Tiplerin',
+    tiplerIpucu: 'Profil bu tiplerden <b>herhangi birine</b> benziyorsa sağa kaydırılır. Q / E ile tipler arasında geç.',
+    yeni: '+ Yeni', kopyala: 'Kopyala', sil: 'Sil',
+    kisayollar: '↑ ↓ özellik seç · ← → değiştir · 1 2 3 önem (★) · "Fark etmez" = puanlamaya girmez',
+    esik: 'Eşik', esikIpucu: 'Profil puanı bu sayının üstündeyse sağa kaydırılır. Yüksek = daha seçici.',
+    filtreler: 'Filtreler', yasMin: 'Yaş en az', yasMax: 'Yaş en çok', mesafeMax: 'Mesafe en çok (km)',
+    bioOlmali: "Bio'da olmalı", bioOlmaliPh: 'virgülle: spor, kitap',
+    bioOlmasin: "Bio'da olmasın", bioOlmasinPh: 'virgülle: instagram, onlyfans',
+    turkIsim: 'Türkçe isimlileri sola kaydır', bildigiDil: 'Bilmesi gereken dil ("Bildiğim diller")',enlem: 'Konum enlem', boylam: 'Konum boylam',
+    konumIpucu: "Konum: Google Maps'te evine sağ tıkla, çıkan koordinatları yaz.",
+    limitler: 'Limitler', saatlikLike: 'Saatlik en çok like', saatlikKaydirma: 'Saatlik en çok kaydırma',
+    bekleMin: 'Bekleme en az (sn)', bekleMax: 'Bekleme en çok (sn)', fotoSayisi: 'Profil başına foto',
+    calismaSaatleri: 'Çalışma saatleri', aralikEkle: '+ Saat aralığı ekle',
+    buSaatLike: 'Bu saat like', bugunLike: 'Bugün like', bugunKaydirma: 'Bugün kaydırma', bugunEslesme: 'Bugün eşleşme',
+    eslesmeler: 'Eşleşmeler', toplamEslesme: 'Toplam eşleşme', seniBegenen: 'Seni beğenen', botOran: 'Bot like → eşleşme',
+    eslesmeNot: 'Veriler bot çalışırken Tinder sayfasından alınır.',
+    farkEtmez: 'Fark etmez', kaydediliyor: 'kaydediliyor…', kaydedildi: 'Kaydedildi ✓', botCalisiyor: 'Bot çalışıyor', botKapali: 'Bot kapalı',
+    sonGuncelleme: 'Son güncelleme: ', begeniGuncelleme: 'Beğeni sayısı son güncelleme: ', eslesmeKisa: 'eşleşme',
+    gunler: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
+    silinsinMi: ad => `"${ad}" silinsin mi?`, isimsiz: 'İsimsiz', kopya: '(kopya)', tip: 'Tip',
+  },
+};
+const t = k => (SOZLUK[cfg?.dil] || SOZLUK.en)[k];
+const adi = x => (cfg.dil === 'en' && x.en) || x.ad;   // özellik / seçenek adı seçili dilde
+
+function dilUygula() {
+  document.documentElement.lang = cfg.dil;
+  document.title = t('baslik');
+  document.querySelectorAll('[data-i18n]').forEach(e => e.textContent = t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-html]').forEach(e => e.innerHTML = t(e.dataset.i18nHtml));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
+  $('#dil').value = cfg.dil;
+  // partnerin bilmesi gereken dil: seçili site dilinde, alfabetik
+  const ad = k => DILLER[k][cfg.dil === 'en' ? 0 : 1];
+  $('#partnerDil').innerHTML = `<option value="">${t('farkEtmez')}</option>` +
+    Object.keys(DILLER).sort((a, b) => ad(a).localeCompare(ad(b), cfg.dil)).map(k => `<option value="${k}">${ad(k)}</option>`).join('');
+  $('#partnerDil').value = cfg.filtre.dil || '';
+}
+$('#dil').onchange = () => {
+  cfg.dil = $('#dil').value;
+  kaydet();
+  dilUygula(); yenile(); zamanCiz(); durumGuncelle();
+  sonEslesme = ''; eslesmeGuncelle();
+};
 
 // ---------- kaydetme ----------
 function kaydet() {
   clearTimeout(zamanlayici);
-  $('#kayit').textContent = 'kaydediliyor…';
+  $('#kayit').textContent = t('kaydediliyor');
   zamanlayici = setTimeout(async () => {
     await fetch('/api/ayarlar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
-    $('#kayit').textContent = 'Kaydedildi ✓';
+    $('#kayit').textContent = t('kaydedildi');
   }, 500);
 }
 
@@ -182,10 +261,10 @@ function editorCiz() {
   kutu.innerHTML = '';
   OZ.forEach((o, i) => {
     const a = aktif()[o.key];
-    const ad = a.secim == null ? 'Fark etmez' : o.secenekler[a.secim].ad;
+    const ad = a.secim == null ? t('farkEtmez') : adi(o.secenekler[a.secim]);
     const satir = document.createElement('div');
     satir.className = 'satir' + (i === sec ? ' aktif' : '') + (a.secim == null ? ' bos' : '');
-    satir.innerHTML = `<span class="ad">${o.ad}</span><button class="ok" data-d="-1">◀</button>
+    satir.innerHTML = `<span class="ad">${adi(o)}</span><button class="ok" data-d="-1">◀</button>
       <span class="deger">${ad}</span><button class="ok" data-d="1">▶</button>
       <span class="onem">${[1, 2, 3].map(n => `<b data-n="${n}" class="${n <= a.onem ? 'dolu' : ''}">★</b>`).join('')}</span>`;
     satir.onclick = e => {
@@ -207,7 +286,7 @@ function degistir(yon) {
 }
 
 document.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || sekme !== 'ayarlar') return;
+  if (['INPUT', 'SELECT'].includes(e.target.tagName) || sekme !== 'ayarlar') return;
   if (e.key === 'ArrowUp') sec = (sec - 1 + OZ.length) % OZ.length;
   else if (e.key === 'ArrowDown') sec = (sec + 1) % OZ.length;
   else if (e.key === 'ArrowLeft') degistir(-1);
@@ -287,6 +366,7 @@ function formBagla() {
       let deger;
       if (inp.type === 'checkbox') deger = inp.checked;
       else if ('liste' in inp.dataset) deger = inp.value.split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+      else if (inp.tagName === 'SELECT') deger = inp.value;
       else deger = +inp.value;
       koy(yol, deger);
       $('#esikDeger').textContent = cfg.esik;
@@ -296,10 +376,9 @@ function formBagla() {
   $('#esikDeger').textContent = cfg.esik;
 }
 
-const GUNLER = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 function zamanCiz() {
   $('#gunler').innerHTML = '';
-  GUNLER.forEach((g, i) => {
+  t('gunler').forEach((g, i) => {
     const b = document.createElement('button');
     b.textContent = g;
     b.className = cfg.zaman.gunler.includes(i) ? 'secili' : '';
@@ -314,7 +393,7 @@ function zamanCiz() {
   cfg.zaman.araliklar.forEach((a, i) => {
     const d = document.createElement('div');
     d.className = 'aralik';
-    d.innerHTML = `<input type="time" value="${a.bas}"> – <input type="time" value="${a.bit}"> <button>Sil</button>`;
+    d.innerHTML = `<input type="time" value="${a.bas}"> – <input type="time" value="${a.bit}"> <button>${t('sil')}</button>`;
     const [bas, bit] = d.querySelectorAll('input');
     bas.onchange = () => { a.bas = bas.value; kaydet(); };
     bit.onchange = () => { a.bit = bit.value; kaydet(); };
@@ -330,12 +409,14 @@ $('#durdur').onclick = () => fetch('/api/durdur', { method: 'POST' }).then(durum
 
 async function durumGuncelle() {
   const d = await (await fetch('/api/durum')).json();
-  $('#durum').textContent = d.calisiyor ? 'Bot çalışıyor' : 'Bot kapalı';
+  $('#durum').textContent = d.calisiyor ? t('botCalisiyor') : t('botKapali');
   $('#durum').className = 'pill' + (d.calisiyor ? ' on' : '');
   const bugun = new Date().toLocaleDateString('sv');
   $('#nLike').textContent = d.sayac.tarih === bugun ? d.sayac.like : 0;
   $('#nKaydirma').textContent = d.sayac.tarih === bugun ? d.sayac.kaydirma : 0;
   $('#nEslesme').textContent = d.sayac.tarih === bugun ? (d.sayac.eslesme || 0) : 0;
+  const buSaat = bugun + 'T' + String(new Date().getHours()).padStart(2, '0');
+  $('#nSaatLike').textContent = d.sayac.saat === buSaat ? d.sayac.saat_like : 0;
   const log = $('#log'), enAltta = log.scrollTop + log.clientHeight >= log.scrollHeight - 5;
   log.textContent = d.log.join('\n');
   if (enAltta) log.scrollTop = log.scrollHeight;
@@ -357,7 +438,7 @@ async function canliGuncelle() {
   const d = await (await fetch('/api/canli')).json();
   if (!d.durum) return;
   $('#canliDurum').textContent = d.durum;
-  $('#canliZaman').textContent = 'Son güncelleme: ' + d.zaman;
+  $('#canliZaman').textContent = t('sonGuncelleme') + d.zaman;
   $('#canliResim').classList.toggle('kapali', !d.acik);
   if (d.resim && d.resim !== sonResim) {   // yeni ekran görüntüsü geldiyse yükle
     sonResim = d.resim;
@@ -385,7 +466,7 @@ function tiplerCiz() {
 function tipEkle(kaynak) {
   if (cfg.tipler.length >= MAKS) return;
   const yeni = JSON.parse(JSON.stringify(kaynak));
-  yeni.ad = kaynak === cfg.tipler[aktifTip] ? yeni.ad + ' (kopya)' : 'Tip ' + (cfg.tipler.length + 1);
+  yeni.ad = kaynak === cfg.tipler[aktifTip] ? yeni.ad + ' ' + t('kopya') : t('tip') + ' ' + (cfg.tipler.length + 1);
   cfg.tipler.push(yeni);
   aktifTip = cfg.tipler.length - 1;
   kaydet(); yenile();
@@ -393,13 +474,13 @@ function tipEkle(kaynak) {
 $('#tipYeni').onclick = () => tipEkle({ ozellik: Object.fromEntries(OZ.map(o => [o.key, { secim: null, onem: 2 }])) });
 $('#tipKopya').onclick = () => tipEkle(cfg.tipler[aktifTip]);
 $('#tipSil').onclick = () => {
-  if (cfg.tipler.length <= 1 || !confirm(`"${cfg.tipler[aktifTip].ad}" silinsin mi?`)) return;
+  if (cfg.tipler.length <= 1 || !confirm(t('silinsinMi')(cfg.tipler[aktifTip].ad))) return;
   cfg.tipler.splice(aktifTip, 1);
   aktifTip = Math.max(0, aktifTip - 1);
   kaydet(); yenile();
 };
 $('#tipAd').oninput = () => {
-  cfg.tipler[aktifTip].ad = $('#tipAd').value || 'İsimsiz';
+  cfg.tipler[aktifTip].ad = $('#tipAd').value || t('isimsiz');
   $('#tipler').children[aktifTip].textContent = cfg.tipler[aktifTip].ad;
   kaydet();
 };
@@ -411,8 +492,8 @@ async function eslesmeGuncelle() {
   $('#eToplam').textContent = d.liste.length;
   $('#eBegenen').textContent = d.begenen ? d.begenen.sayi : '–';
   $('#eOran').textContent = d.bot_like ? `%${Math.round(100 * d.bot_eslesme / d.bot_like)}` : '–';
-  $('#eOran').title = `${d.bot_eslesme} eşleşme / ${d.bot_like} like`;
-  if (d.begenen) $('#eNot').textContent = `Beğeni sayısı son güncelleme: ${d.begenen.zaman.replace('T', ' ')}`;
+  $('#eOran').title = `${d.bot_eslesme} ${t('eslesmeKisa')} / ${d.bot_like} like`;
+  if (d.begenen) $('#eNot').textContent = t('begeniGuncelleme') + d.begenen.zaman.replace('T', ' ');
   const imza = JSON.stringify(d.liste);
   if (imza === sonEslesme) return;   // değişmediyse fotoları yeniden yükleme
   sonEslesme = imza;
@@ -432,8 +513,8 @@ function yenile() { tiplerCiz(); editorCiz(); avatarCiz(); }
 
 (async () => {
   const d = await (await fetch('/api/ayarlar')).json();
-  cfg = d.config; OZ = d.ozellikler; MAKS = d.maks_tip;
-  yenile(); formBagla(); zamanCiz(); durumGuncelle();
+  cfg = d.config; OZ = d.ozellikler; MAKS = d.maks_tip; DILLER = d.diller;
+  dilUygula(); yenile(); formBagla(); zamanCiz(); durumGuncelle();
   setInterval(durumGuncelle, 3000);
   eslesmeGuncelle(); setInterval(eslesmeGuncelle, 20000);
 })();

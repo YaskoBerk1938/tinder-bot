@@ -9,3 +9,8 @@ config.json
 
 .venv/
 __pycache__/
+
+# exe derleme çıktıları
+build/
+dist/
+*.spec

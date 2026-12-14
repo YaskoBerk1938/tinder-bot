@@ -1,8 +1,13 @@
 """Tip özellikleri, varsayılan ayarlar ve config.json okuma/yazma."""
 import json
+import sys
 from pathlib import Path
 
-KOK = Path(__file__).parent
+if getattr(sys, "frozen", False):  # exe olarak çalışıyor
+    KOK = Path(sys.executable).parent   # ayarlar, loglar, Chrome profili exe'nin yanında
+    KAYNAK = Path(sys._MEIPASS)         # paketin içindeki dosyalar (site)
+else:
+    KOK = KAYNAK = Path(__file__).parent
 DOSYA = KOK / "config.json"
 
 # Her seçenek: ekranda görünen ad, avatar için renk/ipucu, model için İngilizce tarif
@@ -52,6 +57,40 @@ OZELLIKLER = [
     ]},
 ]
 
+# Sitedeki İngilizce adlar: özellik adı ve seçenekler (sırası yukarıdakiyle aynı)
+INGILIZCE = {
+    "sac_rengi": ("Hair color", ["Blonde", "Light brown", "Dark brown", "Black", "Red", "Dyed / colorful"]),
+    "sac_boyu": ("Hair length", ["Short", "Shoulder-length", "Long"]),
+    "sac_tipi": ("Hair type", ["Straight", "Wavy", "Curly"]),
+    "vucut": ("Body", ["Slim", "Fit / athletic", "Average", "Curvy"]),
+    "tarz": ("Style", ["Sporty / casual", "Classy / elegant", "Alternative / rock", "Natural / simple", "Glam / makeup"]),
+    "gozluk": ("Glasses", ["With glasses", "No glasses"]),
+    "dovme": ("Tattoos", ["Tattooed", "No tattoos"]),
+    "gulus": ("Expression", ["Smiling", "Serious / cool"]),
+}
+for _o in OZELLIKLER:
+    _o["en"], _secenek_adlari = INGILIZCE[_o["key"]]
+    for _s, _ad in zip(_o["secenekler"], _secenek_adlari):
+        _s["en"] = _ad
+
+# "Bildiğim diller" filtresi: kod -> (İngilizce ad, Türkçe ad). Tinder dili hangi dilde yazarsa iki adla da aranır.
+DILLER = {
+    "en": ("English", "İngilizce"), "de": ("German", "Almanca"), "fr": ("French", "Fransızca"),
+    "es": ("Spanish", "İspanyolca"), "it": ("Italian", "İtalyanca"), "pt": ("Portuguese", "Portekizce"),
+    "nl": ("Dutch", "Felemenkçe"), "ru": ("Russian", "Rusça"), "uk": ("Ukrainian", "Ukraynaca"),
+    "pl": ("Polish", "Lehçe"), "cs": ("Czech", "Çekçe"), "sk": ("Slovak", "Slovakça"),
+    "hu": ("Hungarian", "Macarca"), "ro": ("Romanian", "Rumence"), "bg": ("Bulgarian", "Bulgarca"),
+    "el": ("Greek", "Yunanca"), "sr": ("Serbian", "Sırpça"), "hr": ("Croatian", "Hırvatça"),
+    "sl": ("Slovenian", "Slovence"), "sq": ("Albanian", "Arnavutça"), "lv": ("Latvian", "Letonca"),
+    "lt": ("Lithuanian", "Litvanca"), "et": ("Estonian", "Estonca"), "fi": ("Finnish", "Fince"),
+    "sv": ("Swedish", "İsveççe"), "no": ("Norwegian", "Norveççe"), "da": ("Danish", "Danca"),
+    "tr": ("Turkish", "Türkçe"), "az": ("Azerbaijani", "Azerice"), "ka": ("Georgian", "Gürcüce"),
+    "hy": ("Armenian", "Ermenice"), "ar": ("Arabic", "Arapça"), "fa": ("Persian", "Farsça"),
+    "he": ("Hebrew", "İbranice"), "hi": ("Hindi", "Hintçe"), "zh": ("Chinese", "Çince"),
+    "ja": ("Japanese", "Japonca"), "ko": ("Korean", "Korece"), "vi": ("Vietnamese", "Vietnamca"),
+    "th": ("Thai", "Tayca"), "id": ("Indonesian", "Endonezce"),
+}
+
 MAKS_TIP = 20
 
 
@@ -63,11 +102,13 @@ def bos_tip(ad="Tip 1"):
 VARSAYILAN = {
     "tipler": [bos_tip()],  # en fazla MAKS_TIP; profil herhangi birine benzerse sağa
     "esik": 60,  # 0-100, en iyi eşleşen tipin puanı bunun üstündeyse sağa
+    "dil": "en",  # sitenin dili: en / tr
     "filtre": {
         "yas_min": 18, "yas_max": 35, "mesafe_max": 50,
         "bio_olmali": [],    # biri geçmeli (boşsa kontrol yok)
         "bio_olmasin": [],   # biri geçerse sola
         "turk_isim_sola": False,
+        "dil": "",  # "Bildiğim diller"de olması gereken dil kodu (DILLER), boş = fark etmez
     },
     "konum": {"enlem": None, "boylam": None},  # Tinder web konum ister
     "zaman": {
@@ -75,7 +116,7 @@ VARSAYILAN = {
         "araliklar": [{"bas": "20:00", "bit": "23:30"}],
     },
     "limit": {
-        "gunluk_like": 50, "gunluk_kaydirma": 250,
+        "saatlik_like": 20, "saatlik_kaydirma": 80,
         "bekle_min": 4, "bekle_max": 10, "foto_sayisi": 3,
     },
 }
