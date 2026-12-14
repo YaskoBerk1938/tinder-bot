@@ -52,3 +52,7 @@ py -3.11 -m venv .venv
 | `turk_isimleri.py` | Türkçe isim tespiti |
 
 `tarayici_profili/` (Tinder oturumun), `logs/` ve `config.json` repoya yüklenmez.
+
+## Lisans
+
+Tüm hakları saklıdır. İzin olmadan kopyalanamaz, değiştirilemez, dağıtılamaz. Ayrıntılar: [LICENSE](LICENSE).
