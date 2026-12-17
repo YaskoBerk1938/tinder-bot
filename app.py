@@ -41,7 +41,8 @@ def baslat():
     global bot
     if not calisiyor():
         komut = [sys.executable, "--bot"] if getattr(sys, "frozen", False) else [sys.executable, str(KOK / "bot.py")]
-        bot = subprocess.Popen(komut, cwd=KOK)
+        # çıktı pencereye yazılmaz: siyah pencereye tıklanınca Windows yazdırmayı dondurup botu kilitliyor (log sitede var)
+        bot = subprocess.Popen(komut, cwd=KOK, stdout=subprocess.DEVNULL)
     return jsonify(ok=True)
 
 

@@ -263,7 +263,9 @@ def main():
                 continue
             son = None
             try:
-                oturum(p, puanlayici)
+                if oturum(p, puanlayici) == "begeni_bitti":
+                    canli("Tinder beğeni hakkı bitti, 1 saat Chrome kapalı bekleniyor", acik=False)
+                    time.sleep(3600)
             except Exception as e:  # pencere kapatıldı vb. — çökmek yerine yeniden aç
                 log(f"Hata: {(str(e).splitlines() or ['?'])[0][:150]} | 1 dk sonra Chrome'u yeniden açıyorum.")
                 canli("Hata oldu, Chrome 1 dk sonra yeniden açılacak", acik=False)
@@ -295,6 +297,7 @@ def oturum(p, puanlayici):
         son_hash, ayni, debug_yazildi, captcha_uyardi = None, 0, False, False
         mola_sayaci = random.randint(*MOLA_ARASI)
         zorla_sol = random.randint(*ZORLA_SOL)
+        son_like, gecmeyen, like_sonrasi = None, 0, ""
         while True:
             yanitlari_isle(yanitlar)
             cfg = yukle()  # siteden yapılan değişiklikler anında geçerli
@@ -356,9 +359,23 @@ def oturum(p, puanlayici):
 
             # --- karar ---
             bilgi = ayristir(metin)
+            kisi = (bilgi["isim"], bilgi["yas"], bilgi["mesafe"])
+            tekrar = bilgi["isim"] is not None and kisi == son_like  # like'tan sonra aynı kişi: like geçmemiş
+            gecmeyen = gecmeyen + 1 if tekrar else 0
+            if tekrar:  # geçmeyen like sayılmasın
+                for k in ("like", "kaydirma", "saat_like", "saat_kaydirma"):
+                    s[k] = max(0, s[k] - 1)
+                SAYAC.write_text(json.dumps(s), encoding="utf-8")
+                (LOG / "debug_begeni.txt").write_text(like_sonrasi, encoding="utf-8")
+                if gecmeyen >= 2:
+                    log("Like'lar geçmiyor, Tinder beğeni hakkın bitmiş görünüyor. Chrome'u kapatıp 1 saat bekliyorum.")
+                    return "begeni_bitti"
+
             begen, sebep = filtre_kontrol(bilgi, metin, cfg["filtre"])
             puan, gorulen = "", ""
-            if begen:
+            if tekrar:
+                begen, sebep = True, "önceki like geçmedi, tekrar deniyorum"
+            elif begen:
                 tahmin = puanlayici.tahmin(resimler)
                 puan, en_iyi = max((tip_puani(tahmin, t["ozellik"]), t["ad"]) for t in cfg["tipler"])
                 gorulen = ozet(tahmin)
@@ -368,14 +385,16 @@ def oturum(p, puanlayici):
             zorla_sol -= 1
             if zorla_sol <= 0:
                 zorla_sol = random.randint(*ZORLA_SOL)
-                if begen:
+                if begen and not tekrar:
                     begen, sebep = False, sebep + " → rastgele sola"
 
             canli(f"Karar: {'SAĞ ❤' if begen else 'SOL ✗'} | {bilgi['isim'] or '?'} | {sebep}", page)
             time.sleep(random.uniform(0.6, 2.5))  # karar vermeden önce kısa duraksama
             page.keyboard.press("ArrowRight" if begen else "ArrowLeft")
             time.sleep(1.5)
-            eslesti = begen and any(k in kucuk(page.inner_text("body")) for k in ESLESME_YAZISI)
+            like_sonrasi = kucuk(page.inner_text("body")) if begen else ""
+            son_like = kisi if begen else None
+            eslesti = any(k in like_sonrasi for k in ESLESME_YAZISI)
             if eslesti:
                 canli(f"EŞLEŞME! 🎉 {bilgi['isim'] or ''}", page)
                 time.sleep(random.uniform(2, 4))  # eşleşme ekranına biraz bak

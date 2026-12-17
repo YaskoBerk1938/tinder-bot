@@ -5,66 +5,79 @@
 <meta charset="utf-8">
 <title>Tip Ayarlayıcı</title>
 <style>
+@import url("https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Rubik:wght@400..700&display=swap");
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #0f0f14; color: #eee; }
-  header { display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-bottom: 1px solid #262630; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #130d20; color: #f6f2ff; }
+  header { display: flex; align-items: center; gap: 14px; padding: 14px 24px; border-bottom: 1px solid #32254c; }
   header h1 { font-size: 20px; margin: 0; flex: 1; }
-  .imza { font-size: 12px; font-weight: 400; color: #ff7a8a; margin-left: 6px; }
-  .pill { padding: 4px 12px; border-radius: 99px; font-size: 13px; background: #333; }
-  .pill.on { background: #1f7a45; }
-  button { font: inherit; cursor: pointer; border: 0; border-radius: 8px; padding: 8px 16px; color: #fff; background: #2c2c38; }
-  button.ana { background: linear-gradient(90deg, #fd297b, #ff655b); font-weight: 600; }
-  #kayit { font-size: 13px; color: #8a8a99; }
+  .imza { font-size: 12px; font-weight: 400; color: #b08cff; margin-left: 6px; }
+  .pill { padding: 4px 12px; border-radius: 99px; font-size: 13px; background: #3d2e5e; }
+  .pill.on { background: #17794a; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 8px; padding: 8px 16px; color: #fff; background: #3d2e5e; }
+  button.ana { background: #7c3aed; font-weight: 600; }
+  #kayit { font-size: 13px; color: #bfb0dc; }
   main { display: grid; grid-template-columns: 520px 1fr; gap: 20px; padding: 20px 24px; }
   @media (max-width: 1150px) { main, .izgara { grid-template-columns: 1fr; } }
-  .kart { background: #1a1a22; border-radius: 14px; padding: 18px; margin-bottom: 20px; }
-  .kart h2 { font-size: 15px; margin: 0 0 12px; color: #ff7a8a; text-transform: uppercase; letter-spacing: .05em; }
-  .ipucu { font-size: 12px; color: #8a8a99; margin: 0 0 12px; }
+  .kart { background: #241a38; border-radius: 14px; padding: 18px; margin-bottom: 20px; }
+  .kart h2 { font-size: 15px; margin: 0 0 12px; color: #b08cff; text-transform: uppercase; letter-spacing: .05em; }
+  .ipucu { font-size: 12px; color: #bfb0dc; margin: 0 0 12px; }
   #tipler { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   #tipler button { padding: 5px 12px; font-size: 13px; border-radius: 99px; }
-  #tipler button.secili { background: linear-gradient(90deg, #fd297b, #ff655b); }
+  #tipler button.secili { background: #7c3aed; }
   .tipAraclar { display: flex; gap: 6px; margin-bottom: 10px; }
   .tipAraclar input { flex: 1; }
   .tipAraclar button:disabled { opacity: .35; cursor: default; }
-  #avatar { display: block; margin: 0 auto 12px; background: radial-gradient(circle at 50% 40%, #2d2d3d, #1a1a22 70%); border-radius: 14px; }
+  #avatar { display: block; margin: 0 auto 12px; background: radial-gradient(circle at 50% 40%, #4f3d75, #241a38 70%); border-radius: 14px; }
   .satir { display: grid; grid-template-columns: 110px 32px 1fr 32px 70px; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; border: 1px solid transparent; }
-  .satir.aktif { border-color: #ff655b; background: #24242f; }
-  .satir .ad { color: #aaa; font-size: 14px; }
+  .satir.aktif { border-color: #7c3aed; background: #32254c; }
+  .satir .ad { color: #bfb0dc; font-size: 14px; }
   .satir .deger { text-align: center; font-weight: 600; }
-  .satir.bos .deger { color: #666; font-weight: 400; }
-  .satir .ok { padding: 2px 0; background: #2c2c38; }
-  .onem b { cursor: pointer; color: #444; font-size: 18px; }
+  .satir.bos .deger { color: #9687b8; font-weight: 400; }
+  .satir .ok { padding: 2px 0; background: #3d2e5e; }
+  .onem b { cursor: pointer; color: #4f3d75; font-size: 18px; }
   .onem b.dolu { color: #ffc93c; }
   .satir.bos .onem { opacity: .25; }
   label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; font-size: 14px; }
-  input { font: inherit; background: #101016; color: #eee; border: 1px solid #33333f; border-radius: 6px; padding: 6px 8px; }
+  input { font: inherit; background: #130d20; color: #f6f2ff; border: 1px solid #4f3d75; border-radius: 6px; padding: 6px 8px; }
   input[type=number] { width: 90px; }
   input.uzun { width: 260px; }
   input[type=range] { flex: 1; }
   .izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
   .gunler { display: flex; gap: 6px; margin-bottom: 10px; }
   .gunler button { padding: 6px 10px; }
-  .gunler button.secili { background: #ff655b; }
+  .gunler button.secili { background: #7c3aed; }
   .aralik { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
-  #log { background: #0b0b0f; border-radius: 8px; padding: 10px; height: 260px; overflow-y: auto; font: 12px Consolas, monospace; white-space: pre-wrap; color: #b9b9c6; }
+  #log { background: #130d20; border-radius: 8px; padding: 10px; height: 260px; overflow-y: auto; font: 12px Consolas, monospace; white-space: pre-wrap; color: #d9c8ff; }
   .sayilar { display: flex; gap: 24px; margin-bottom: 10px; font-size: 14px; }
   .sayilar b { font-size: 22px; display: block; }
   #eslesmeler { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 12px; max-height: 420px; overflow-y: auto; }
   .eslesme { text-align: center; font-size: 13px; }
-  .eslesme img, .eslesme .bosfoto { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2px solid #ff655b; display: block; margin: 0 auto 4px; background: #2c2c38; }
-  .eslesme small { color: #8a8a99; display: block; }
+  .eslesme img, .eslesme .bosfoto { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2px solid #7c3aed; display: block; margin: 0 auto 4px; background: #3d2e5e; }
+  .eslesme small { color: #bfb0dc; display: block; }
   [hidden] { display: none !important; }
   .sekmeler { display: flex; gap: 6px; margin-right: 10px; }
-  .sekmeler button.secili { background: #ff655b; }
-  #dil, #partnerDil { font: inherit; font-size: 14px; background: #2c2c38; color: #fff; border: 1px solid #3a3a48; border-radius: 8px; padding: 7px 10px; cursor: pointer; }
+  .sekmeler button.secili { background: #7c3aed; }
+  #dil, #partnerDil { font: inherit; font-size: 14px; background: #3d2e5e; color: #fff; border: 1px solid #4f3d75; border-radius: 8px; padding: 7px 10px; cursor: pointer; }
   #canliSayfa { padding: 20px 24px; max-width: 1340px; margin: 0 auto; }
   .canliUst { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 16px; }
-  .canliUst small { color: #8a8a99; margin-left: auto; }
-  .nokta { width: 10px; height: 10px; border-radius: 50%; background: #1f7a45; box-shadow: 0 0 8px #2fd27a; flex: none; }
-  #canliResim { width: 100%; border-radius: 10px; display: block; background: #0b0b0f; }
+  .canliUst small { color: #bfb0dc; margin-left: auto; }
+  .nokta { width: 10px; height: 10px; border-radius: 50%; background: #17794a; box-shadow: 0 0 8px #2fd27a; flex: none; }
+  #canliResim { width: 100%; border-radius: 10px; display: block; background: #130d20; }
   #canliResim.kapali { filter: grayscale(1); opacity: .35; }
-  #canliSayfa:has(#canliResim.kapali) .nokta { background: #555; box-shadow: none; }
-  #canliLog { margin-top: 12px; font: 12px Consolas, monospace; color: #b9b9c6; white-space: pre-wrap; }
+  #canliSayfa:has(#canliResim.kapali) .nokta { background: #8877aa; box-shadow: none; }
+  #canliLog { margin-top: 12px; font: 12px Consolas, monospace; color: #d9c8ff; white-space: pre-wrap; }
+  /* mor tema görünümü */
+  body { font-family: Rubik, "Segoe UI", sans-serif; }
+  header { border-bottom: 0; }
+  header h1 { font-family: Anybody, Rubik, sans-serif; font-weight: 800; letter-spacing: -.02em; }
+  button, #dil, #partnerDil { border-radius: 999px; }
+  button { white-space: nowrap; }
+  .tipAraclar button { padding: 8px 12px; }
+  button.ana { background: #2fdc83; color: #0c2417; }
+  .kart h2 { color: #f6f2ff; text-transform: none; letter-spacing: 0; font-size: 17px; }
+  #tipler button.secili, .sekmeler button.secili, .gunler button.secili { background: #7c3aed; }
+  input { accent-color: #7c3aed; }
+  :focus-visible { outline: 2px solid #2fdc83; outline-offset: 2px; }
 </style>
 </head>
 <body>
